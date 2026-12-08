@@ -15,6 +15,9 @@ function int(value: string | undefined, fallback: number): number {
 export const config = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: int(process.env.API_PORT, 4000),
+  // Loopback keeps the API private when Next proxies to it on the same host.
+  // Set API_HOST=0.0.0.0 only when a separate web host must reach it directly.
+  host: process.env.API_HOST ?? "127.0.0.1",
   mongoUri: process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/findmarket",
   webOrigin: process.env.WEB_ORIGIN ?? "http://localhost:3000",
   sessionTtlSeconds: int(process.env.SESSION_TTL_SECONDS, 60 * 60 * 24 * 30),
@@ -29,7 +32,11 @@ export const config = {
   // Laplacian variance below this reads as blurry. Raise it for stricter
   // checks, lower it if good phone photos are being rejected.
   uploadMinSharpness: int(process.env.UPLOAD_MIN_SHARPNESS, 15),
-  uploadDir: path.join(root, "uploads"),
+  // Persistent volumes on a host usually mount outside the repo, so production
+  // can point uploads at /data/uploads while local development keeps ./uploads.
+  uploadDir: process.env.UPLOAD_DIR
+    ? path.resolve(root, process.env.UPLOAD_DIR)
+    : path.join(root, "uploads"),
 } as const;
 
 export const isProduction = config.nodeEnv === "production";

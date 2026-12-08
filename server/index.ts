@@ -51,7 +51,7 @@ async function main(): Promise<void> {
   app.use(cookieParser());
 
   // Merchant photos are written by the upload route and served from the API
-  // tier, so they work in dev and in a standalone production build alike.
+  // tier, so they work in dev and in the production build alike.
   app.use(
     "/uploads",
     express.static(config.uploadDir, {
@@ -85,12 +85,13 @@ async function main(): Promise<void> {
 
   app.use(errorHandler);
 
-  const server = app.listen(config.port, () => {
+  const server = app.listen(config.port, config.host, () => {
     const safeUri = config.mongoUri.replace(/\/\/[^@]*@/, "//***@");
     console.log(
       JSON.stringify({
         level: "info",
         msg: "FindMarket API listening",
+        host: config.host,
         port: config.port,
         database: safeUri,
         env: config.nodeEnv,

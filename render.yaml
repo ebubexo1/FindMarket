@@ -1,0 +1,42 @@
+# Render Blueprint for FindMarket.
+#
+# One Node service runs Next.js on Render's $PORT and the Express API on the
+# internal port 4000. A persistent disk keeps merchant photos across deploys.
+#
+# The disk requires a paid instance type. On a free instance, delete the
+# `disk:` block and set UPLOAD_DIR to a path inside the repo; uploads will then
+# be lost on every deploy, so use external object storage for production.
+services:
+  - type: web
+    name: findmarket
+    runtime: node
+    plan: starter
+    region: oregon
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # The API stays private on loopback; only the Next port is public.
+      - key: API_ORIGIN
+        value: http://127.0.0.1:4000
+      # Set both to the final https URL, e.g. https://findmarket.onrender.com
+      - key: WEB_ORIGIN
+        sync: false
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
+      # MongoDB Atlas SRV connection string.
+      - key: MONGODB_URI
+        sync: false
+      - key: UPLOAD_DIR
+        value: /data/uploads
+      - key: SEARCH_WEB_LOOKUP
+        value: "on"
+    disk:
+      name: findmarket-uploads
+      mountPath: /data
+      sizeGB: 1

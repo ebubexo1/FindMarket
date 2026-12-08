@@ -76,10 +76,18 @@ cookies and CORS behave normally.
 | `npm run dev:web` | Next.js only (port 3000) |
 | `npm run dev:api` | Express API only (port 4000, watch mode) |
 | `npm run build` | Production build of the Next app |
-| `npm start` | Runs `next start` + the API (run `npm run build` first) |
+| `npm start` | Runs the production build: Next on `$PORT`, API on `API_PORT` |
 | `npm run typecheck` | TypeScript with `--noEmit` |
 | `npm run lint` | ESLint |
 | `npm run db:clear` | **Destructive:** empties every domain collection and deletes uploaded photos |
+
+### Deployment
+
+See [DEPLOY.md](DEPLOY.md) for a Render + MongoDB Atlas setup, a ready-made
+`render.yaml`, persistent uploads, custom domains, a VPS/Caddy alternative and the
+Vercel caveats. In short: one Node service serves Next on the host’s `$PORT`, the Express
+API stays private on `127.0.0.1:4000`, MongoDB lives on Atlas, and `UPLOAD_DIR` points at
+a persistent volume.
 
 ## Architecture
 
@@ -213,7 +221,7 @@ Merchants upload photos from the registration form and the workspace. The browse
 writes a file path directly: `POST /api/uploads?kind=shop|listing|atlas` decodes the
 multipart file with `sharp`, enforces the quality gate, re-encodes it to WebP and stores
 it in `uploads/`. The API serves it at `/uploads/<uuid>.webp`; Next rewrites `/uploads/*`
-to the API tier, so the URL works in dev and in a standalone build.
+to the API tier, so the URL works in development and in production.
 
 | Kind | Minimum | Notes |
 | --- | --- | --- |
@@ -226,6 +234,8 @@ rejects low-resolution files, very dark or washed-out frames, and blurry photos
 (Laplacian variance below `UPLOAD_MIN_SHARPNESS`, default 15). Accepted photos are
 downscaled to at most 1600 px on the long edge and stored at WebP quality 86. The client
 checks dimensions first for instant feedback, but the server is the source of truth.
+Files go to `UPLOAD_DIR` (default `./uploads`); point it at a persistent volume in
+production.
 
 Storefront photo and pin can be changed later from the workspace
 (`POST /api/merchant/shop`). The public shop page shows a large 4:3 storefront image, an
