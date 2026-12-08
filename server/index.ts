@@ -11,6 +11,17 @@ import publicRoutes from "./routes/public";
 import uploadRoutes from "./routes/uploads";
 
 async function main(): Promise<void> {
+  if (!process.env.MONGODB_URI) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        msg: "MONGODB_URI is not set; falling back to local MongoDB",
+        fallback: "mongodb://127.0.0.1:27017/findmarket",
+        hint: "Add MONGODB_URI in the host environment settings, or in .env.local locally.",
+      }),
+    );
+  }
+
   await connectDb();
   await initCache();
 
@@ -113,12 +124,16 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
+  const configured = Boolean(process.env.MONGODB_URI);
   console.error(
     JSON.stringify({
       level: "error",
       msg: "api_failed_to_start",
       error: error instanceof Error ? error.message : String(error),
-      hint: "Is MongoDB running? Check MONGODB_URI in .env.local",
+      mongoConfigured: configured,
+      hint: configured
+        ? "MongoDB is configured but unreachable. Check the password, the /findmarket database name, and Atlas Network Access (allow 0.0.0.0/0 while testing)."
+        : "MONGODB_URI is not set. Add it in the host's environment settings, or in .env.local locally.",
     }),
   );
   process.exit(1);

@@ -101,9 +101,11 @@ if (!ready) {
     JSON.stringify({
       level: "error",
       msg: "api_not_ready",
-      hint: "Check MONGODB_URI and the API logs. Starting Next.js anyway.",
+      hint: "The API did not become healthy, so Next.js was not started. Check MONGODB_URI, the database credentials and Atlas network access, then redeploy.",
     }),
   );
+  stop();
+  process.exit(1);
 }
 
 spawnChild("web", [nextBin, "start", "-p", webPort, "-H", process.env.WEB_HOST || "0.0.0.0"]);
