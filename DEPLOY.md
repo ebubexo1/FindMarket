@@ -262,5 +262,10 @@ in DevTools.
 **GPS says permission blocked.** Use HTTPS (not a raw IP over HTTP) and allow location for
 the site. iOS also requires a tap on **Start live guidance** before it will prompt.
 
+**Build fails with `Cannot find module 'typescript'`.** Setting `NODE_ENV=production` makes
+`npm install` skip `devDependencies`, but `next.config.ts` needs TypeScript at build time.
+Use `npm ci --include=dev && npm run build` (or `npm install --include=dev && npm run build`)
+as the build command. Runtime still installs production dependencies only.
+
 **`ankra` finds nothing.** The market database is empty. Register a merchant and add a
 listing; there is intentionally no demo data.
