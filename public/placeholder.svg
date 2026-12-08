@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="No image provided">
+  <rect width="600" height="600" fill="#FFFFFF"/>
+  <rect x="18" y="18" width="564" height="564" fill="none" stroke="#000000" stroke-width="2"/>
+  <line x1="18" y1="18" x2="582" y2="582" stroke="#E5E5E5" stroke-width="2"/>
+  <line x1="582" y1="18" x2="18" y2="582" stroke="#E5E5E5" stroke-width="2"/>
+  <text x="300" y="292" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" letter-spacing="4" fill="#6B7280">NO IMAGE</text>
+  <text x="300" y="326" text-anchor="middle" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" letter-spacing="2" fill="#6B7280">UPLOAD REAL MEDIA</text>
+  <text x="40" y="552" font-family="Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2.5" fill="#000000">FINDMARKET</text>
+</svg>
