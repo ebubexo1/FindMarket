@@ -9,6 +9,7 @@
     "dev:api": "tsx watch server/index.ts",
     "build": "next build",
     "start": "node scripts/start.mjs",
+    "start:api": "node scripts/start-api.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "db:clear": "tsx server/clear.ts"

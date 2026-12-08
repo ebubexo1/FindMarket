@@ -200,6 +200,18 @@ set `WEB_ORIGIN=https://your-vercel-app`, `API_HOST=0.0.0.0` (so Render can rout
 and a public HTTPS URL. Vercel rewrites `/api/*` and `/uploads/*` to the API, so cookies
 stay first-party.
 
+The API service must run API-only, not the combined entrypoint:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci` |
+| Start command | `npm run start:api` |
+| Health check path | `/api/health` |
+
+`start:api` binds to Render's `$PORT` on `0.0.0.0`, while the combined `npm start` keeps
+the API private on 4000. On the API host also set `NODE_ENV=production`,
+`MONGODB_URI`, and `UPLOAD_DIR` (with a disk mounted, for example at `/data`).
+
 Caveats:
 
 - Vercel's request-body limit can reject 10 MB photo uploads. Test a real upload; if you
@@ -208,6 +220,8 @@ Caveats:
   redeploy after changing it.
 - Free hosting usually has no persistent disk. Uploads will be lost unless you add object
   storage.
+- MongoDB Atlas must allow `0.0.0.0/0` (or both hosts' egress IPs) because Vercel and
+  Render addresses change.
 
 For most installations, the single Render/VPS service is simpler and keeps uploads,
 cookies and rewrites in one place.
